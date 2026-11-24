@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixceylone — Software that just works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Floating pill navbar (kept outside the hero so it always stays on top) -->
+  <header class="nav-wrap">
+    <nav class="nav">
+      <a href="#" class="logo">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4f8bff" />
+              <stop offset=".5" stop-color="#a66bff" />
+              <stop offset="1" stop-color="#ff6fb1" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#lg)" d="M12 2l2.6 6.9L22 12l-7.4 3.1L12 22l-2.6-6.9L2 12l7.4-3.1z" />
+        </svg>
+        <span>Fixceylone</span>
+      </a>
+      <ul class="links">
+        <li><a href="#" class="active">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a href="#contact" class="btn-login">Get Quote</a>
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
+    </nav>
+
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <a href="#">Home</a>
+      <a href="#services">Services</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact" class="mobile-cta">Place an order →</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <!-- Animated background layers -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div class="aurora" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="blob b4"></span>
+    </div>
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <!-- Hero content -->
+    <div class="content">
+      <a href="#" class="badge reveal" style="--d:.1s">
+        <span class="badge-dot"></span>
+        Now building with AI-first engineering
+        <span class="arrow">→</span>
+      </a>
+
+      <h1 class="title reveal" style="--d:.25s">
+        Build software <br class="br" /><span class="gradient-text">with ease.</span>
+      </h1>
+
+      <p class="subtitle reveal" style="--d:.4s">
+        Fixceylone crafts smart web, mobile &amp; cloud solutions from Sri Lanka.<br />
+        So you can focus on growing your business.
+      </p>
+
+      <div class="ctas reveal" style="--d:.55s">
+        <a href="#contact" class="btn-primary">
+          <span>Get Started</span>
+          <span class="arrow">→</span>
+        </a>
+        <a href="#" class="btn-ghost">
+          <span class="play">▶</span> Watch Demo
+        </a>
+      </div>
+    </div>
+
+    <a href="#services" class="scroll reveal" style="--d:.8s">SCROLL <span>↓</span></a>
+  </section>
+
+  <!-- ================= SERVICES ================= -->
+  <section id="services" class="services">
+    <div class="services-head">
+      <span class="eyebrow">What we do</span>
+      <h2>Services that grow <span class="gradient-text">your business.</span></h2>
+      <p>From your first website to getting found on Google Maps and TripAdvisor — hover a card to peek, click to see
+        everything.</p>
+    </div>
+
+    <div class="marquee" id="marquee">
+      <div class="track" id="track"><!-- cards rendered by services.js --></div>
+    </div>
+  </section>
+
+  <!-- Service details popup -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-close aria-label="Close">✕</button>
+      <div class="modal-media" id="modal-media"></div>
+      <div class="modal-body">
+        <span class="eyebrow" id="modal-tag"></span>
+        <h3 id="modal-title"></h3>
+        <p class="modal-lead" id="modal-lead"></p>
+
+        <div class="modal-cols">
+          <div>
+            <h4>What's included</h4>
+            <ul class="check-list" id="modal-features"></ul>
+          </div>
+          <div>
+            <h4>How we work</h4>
+            <ol class="steps" id="modal-steps"></ol>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <div class="modal-meta" id="modal-meta"></div>
+          <a href="#contact" class="btn-primary" data-close><span>Get a Quote</span><span class="arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WORK ================= -->
+  <section id="work" class="work">
+    <div class="work-head">
+      <div>
+        <span class="eyebrow">Selected work</span>
+        <h2>Websites that make people <span class="gradient-text">want to go.</span></h2>
+      </div>
+      <p>A few recent travel &amp; tourism projects — immersive designs built to inspire visitors and turn them into
+        bookings. Hover a project to scroll through it, click to explore.</p>
+    </div>
+
+    <div class="work-filters" id="work-filters" role="tablist">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="travel">Travel &amp; Tourism</button>
+      <button data-filter="landing">Landing Pages</button>
+      <button data-filter="design">UI / UX Design</button>
+    </div>
+
+    <div class="work-grid" id="work-grid"><!-- rendered by work.js --></div>
+
+    <div class="work-stats">
+      <div><strong data-count="50">0</strong><span>Projects delivered</span></div>
+      <div><strong data-count="30">0</strong><span>Happy clients</span></div>
+      <div><strong data-count="98" data-suffix="%">0</strong><span>Client satisfaction</span></div>
+      <div><strong data-count="5">0</strong><span>Years of experience</span></div>
+    </div>
+
+    <div class="work-cta">
+      <p>Have a project in mind?</p>
+      <a href="#contact" class="btn-primary"><span>Start your project</span><span class="arrow">→</span></a>
+    </div>
+  </section>
+
+  <!-- Work details popup -->
+  <div class="modal work-modal" id="work-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wm-title">
+      <button class="modal-close" data-close aria-label="Close">✕</button>
+      <div class="wm-preview">
+        <div class="browser-bar"><i></i><i></i><i></i><span id="wm-url"></span></div>
+        <div class="wm-scroll" id="wm-scroll"><img id="wm-img" alt="" /></div>
+      </div>
+      <div class="modal-body">
+        <span class="eyebrow" id="wm-cat"></span>
+        <h3 id="wm-title"></h3>
+        <p class="modal-lead" id="wm-desc"></p>
+        <div class="wm-info" id="wm-info"></div>
+        <h4 class="wm-h4">What we did</h4>
+        <ul class="check-list" id="wm-did"></ul>
+        <h4 class="wm-h4">Results</h4>
+        <div class="wm-results" id="wm-results"></div>
+        <div class="modal-foot">
+          <div class="wm-tags" id="wm-tags"></div>
+          <a href="#contact" class="btn-primary" data-close><span>Build one like this</span><span
+              class="arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about" class="about">
+    <div class="about-head">
+      <span class="eyebrow">About Fixceylone</span>
+      <h2>A Sri Lankan digital studio that treats your business <span class="gradient-text">like our own.</span></h2>
+    </div>
+
+    <!-- Story + why us -->
+    <div class="about-grid">
+      <div class="about-story">
+        <h3>Our story</h3>
+        <p>
+          <strong>Fix + Ceylon.</strong> The name says it all — we exist to <em>fix</em> the online presence of
+          businesses across <em>Ceylon</em> and beyond. Too many great Sri Lankan hotels, restaurants, tour operators
+          and small businesses lose customers every day simply because they can't be found online, or their
+          website looks outdated and untrustworthy.
+        </p>
+        <p>
+          Fixceylone was started to change that. We combine modern design, clean code and smart digital marketing
+          to give local businesses the same professional, world-class online presence that big brands enjoy —
+          at a price that actually makes sense for a growing business.
+        </p>
+        <p>
+          From your very first website to ranking on Google, getting listed on Google Maps and TripAdvisor, and
+          running your Facebook &amp; TikTok pages — we handle the digital side, so you can focus on serving
+          your customers.
+        </p>
+
+        <div class="about-promise">
+          <span class="badge-dot"></span>
+          <p><strong>Our promise:</strong> clear pricing, honest advice, and a website you'll be proud to share.</p>
+        </div>
+      </div>
+
+      <div class="why-grid">
+        <div class="why-card">
+          <span class="why-icon">💬</span>
+          <h4>Talk directly to the developer</h4>
+          <p>No middlemen or call centres. You speak with the person actually building your project.</p>
+        </div>
+        <div class="why-card">
+          <span class="why-icon">⚡</span>
+          <h4>Fast delivery</h4>
+          <p>Most business websites go live within 1–3 weeks, with progress updates at every step.</p>
+        </div>
+        <div class="why-card">
+          <span class="why-icon">💰</span>
+          <h4>Affordable &amp; transparent</h4>
+          <p>Fair, fixed quotes up front — no hidden costs, no surprise invoices.</p>
+        </div>
+        <div class="why-card">
+          <span class="why-icon">🛡️</span>
+          <h4>Support after launch</h4>
+          <p>We don't disappear after launch. Updates, fixes and advice whenever you need them.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- How ordering works -->
+    <div class="order-steps">
+      <h3>Getting started is easy</h3>
+      <ol>
+        <li><span>01</span>
+          <h4>Free consultation</h4>
+          <p>Tell us about your business and goals — via Facebook, phone or email.</p>
+        </li>
+        <li><span>02</span>
+          <h4>Plan &amp; quote</h4>
+          <p>We suggest the right solution and send a clear, fixed price.</p>
+        </li>
+        <li><span>03</span>
+          <h4>Design &amp; build</h4>
+          <p>You see the design first, give feedback, then we build it.</p>
+        </li>
+        <li><span>04</span>
+          <h4>Launch &amp; grow</h4>
+          <p>We go live, get you found on Google and keep supporting you.</p>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Founder -->
+    <div class="founder">
+      <div class="founder-photo">
+        <img src="images/harsha-lakshitha.jpg" alt="Harsha Lakshitha, Founder of Fixceylone" loading="lazy" />
+        <div class="founder-badge"><span class="badge-dot"></span>Available for new projects</div>
+      </div>
+      <div class="founder-body">
+        <span class="eyebrow">Meet the founder</span>
+        <h3>Harsha Lakshitha</h3>
+        <p class="founder-role">Founder &amp; Lead Developer · Fixceylone</p>
+        <blockquote>
+          “I started Fixceylone because I believe every Sri Lankan business deserves a website that works as hard
+          as they do. When you work with us, you're not just another ticket — you're a partner.”
+        </blockquote>
+        <p>
+          I'm a web developer and designer passionate about building fast, beautiful and results-driven digital
+          experiences. I personally oversee every project at Fixceylone — from the first design sketch to the
+          final launch — making sure each website is modern, mobile-friendly and built to bring in real customers.
+        </p>
+        <div class="socials">
+          <a href="https://www.linkedin.com/in/harsha-lakshitha" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.13 2.06 2.06 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+            </svg>
+            LinkedIn
+          </a>
+          <a href="https://web.facebook.com/harshaya2" target="_blank" rel="noopener" aria-label="Facebook">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z" />
+            </svg>
+            Facebook
+          </a>
+          <a href="https://github.com/Hrshaya2" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 .3a12 12 0 00-3.8 23.38c.6.12.83-.26.83-.57v-2c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 011.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.7.82.58A12 12 0 0012 .3" />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order CTA -->
+    <div class="order-cta">
+      <div>
+        <h3>Ready to grow your business online?</h3>
+        <p>Get a free consultation and a clear quote within 24 hours. No obligation — just honest advice.</p>
+      </div>
+      <div class="order-cta-btns">
+        <a href="#contact" class="btn-primary">
+          <span>Place an order</span><span class="arrow">→</span>
+        </a>
+        <a href="https://web.facebook.com/profile.php?id=61594481818248" target="_blank" rel="noopener" class="btn-fb">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path fill="currentColor"
+              d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z" />
+          </svg>
+          Message us on Facebook
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" class="contact">
+    <div class="contact-bg" aria-hidden="true"></div>
+    <div class="contact-shade" aria-hidden="true"></div>
+
+    <div class="contact-inner">
+      <!-- Left: info -->
+      <div class="contact-info">
+        <span class="eyebrow">Contact us</span>
+        <h2>Let's build something <span class="gradient-text">beautiful together.</span></h2>
+        <p class="contact-lead">
+          Tell us a little about your business and what you need. We'll reply with honest advice and a clear,
+          fixed quote — usually within 24 hours.
+        </p>
+
+        <ul class="info-list">
+          <li>
+            <a href="tel:+94728797046" class="info-card">
+              <span class="info-icon">
+                <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>
+              </span>
+              <span><small>Call or WhatsApp</small><strong>072 879 7046</strong></span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:fixcelone@gmail.com" class="info-card">
+              <span class="info-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.2l-8 5-8-5V6l8 5 8-5z"/></svg>
+              </span>
+              <span><small>Email us</small><strong>fixcelone@gmail.com</strong></span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.google.com/maps/search/?api=1&query=Cross+Road+Mount+Lavinia+Sri+Lanka" target="_blank" rel="noopener" class="info-card">
+              <span class="info-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>
+              </span>
+              <span><small>Visit us</small><strong>Cross Road, Mount Lavinia</strong></span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="contact-quick">
+          <a href="https://wa.me/94728797046" target="_blank" rel="noopener" class="quick wa">
+            <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.75-.86-2-.96-.28-.1-.48-.15-.68.15-.2.3-.78.96-.95 1.16-.18.2-.35.22-.65.07a8.2 8.2 0 01-2.4-1.48 9 9 0 01-1.67-2.07c-.17-.3 0-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.68-.51h-.58a1.1 1.1 0 00-.8.37 3.35 3.35 0 00-1.04 2.49 5.8 5.8 0 001.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.27.49 1.7.63a4.1 4.1 0 001.88.12c.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12 2a10 10 0 00-8.6 15.1L2 22l5.05-1.33A10 10 0 1012 2z"/></svg>
+            WhatsApp
+          </a>
+          <a href="https://web.facebook.com/profile.php?id=61594481818248" target="_blank" rel="noopener" class="quick fb">
+            <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>
+            Facebook
+          </a>
+        </div>
+
+        <p class="contact-hours"><span class="badge-dot"></span> Open Mon – Sat · 8.30 AM – 8.00 PM</p>
+      </div>
+
+      <!-- Right: order form -->
+      <form class="contact-form" id="contact-form" novalidate>
+        <div class="form-head">
+          <h3>Place an order</h3>
+          <p>Free consultation · No obligation</p>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Your name *</span>
+            <input type="text" name="name" placeholder="e.g. Nimal Perera" required />
+          </label>
+          <label class="field">
+            <span>Phone / WhatsApp</span>
+            <input type="tel" name="phone" placeholder="07X XXX XXXX" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Email address *</span>
+          <input type="email" name="email" placeholder="you@example.com" required />
+        </label>
+
+        <fieldset class="field">
+          <span>What do you need?</span>
+          <div class="chips" id="service-chips">
+            <label><input type="checkbox" name="services" value="Custom Web Design" /><i>Web Design</i></label>
+            <label><input type="checkbox" name="services" value="Web Development" /><i>Web Development</i></label>
+            <label><input type="checkbox" name="services" value="SEO" /><i>SEO</i></label>
+            <label><input type="checkbox" name="services" value="Social Media Management" /><i>Social Media</i></label>
+            <label><input type="checkbox" name="services" value="Google Business Registration" /><i>Google Business</i></label>
+            <label><input type="checkbox" name="services" value="Map Creation" /><i>Map Creation</i></label>
+            <label><input type="checkbox" name="services" value="TripAdvisor Creation" /><i>TripAdvisor</i></label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span>Tell us about your project *</span>
+          <textarea name="message" rows="4" placeholder="Your business, what you'd like to build, deadlines, budget…" required></textarea>
+        </label>
+
+        <!-- spam trap (hidden from people) -->
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" />
+
+        <button type="submit" class="btn-primary form-submit">
+          <span class="label">Send my request</span><span class="arrow">→</span>
+        </button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="footer-glow" aria-hidden="true"></div>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="url(#lg)" d="M12 2l2.6 6.9L22 12l-7.4 3.1L12 22l-2.6-6.9L2 12l7.4-3.1z" />
+          </svg>
+          <span>Fixceylone</span>
+        </a>
+        <p class="footer-desc">
+          Modern websites, SEO, and digital growth from Sri Lanka — crafted to help local businesses look world-class and win more customers.
+        </p>
+        <div class="footer-socials">
+          <a href="https://web.facebook.com/profile.php?id=61594481818248" target="_blank" rel="noopener" aria-label="Fixceylone Facebook">
+            <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>
+          </a>
+          <a href="https://wa.me/94728797046" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.75-.86-2-.96-.28-.1-.48-.15-.68.15-.2.3-.78.96-.95 1.16-.18.2-.35.22-.65.07a8.2 8.2 0 01-2.4-1.48 9 9 0 01-1.67-2.07c-.17-.3 0-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.68-.51h-.58a1.1 1.1 0 00-.8.37 3.35 3.35 0 00-1.04 2.49 5.8 5.8 0 001.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.27.49 1.7.63a4.1 4.1 0 001.88.12c.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12 2a10 10 0 00-8.6 15.1L2 22l5.05-1.33A10 10 0 1012 2z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/harsha-lakshitha" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.13 2.06 2.06 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+          </a>
+          <a href="https://github.com/Hrshaya2" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24"><path d="M12 .3a12 12 0 00-3.8 23.38c.6.12.83-.26.83-.57v-2c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 011.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.7.82.58A12 12 0 0012 .3"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#work">Selected Work</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Place an Order</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Custom Web Design</a></li>
+          <li><a href="#services">Web Development</a></li>
+          <li><a href="#services">Search Engine Optimization</a></li>
+          <li><a href="#services">Social Media Management</a></li>
+          <li><a href="#services">Google Business &amp; Maps</a></li>
+          <li><a href="#services">TripAdvisor Creation</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Get in Touch</h4>
+        <ul class="footer-contact">
+          <li><a href="tel:+94728797046">072 879 7046</a></li>
+          <li><a href="mailto:fixcelone@gmail.com">fixcelone@gmail.com</a></li>
+          <li><span>Cross Road, Mount Lavinia</span></li>
+          <li><span>Mon – Sat · 8.30 AM – 8.00 PM</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="copy">© 2026 Fixceylone. All rights reserved.</p>
+      <div class="footer-bottom-right">
+        <span>Built in Sri Lanka</span>
+        <a href="#" class="back-top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="services.js"></script>
+  <script src="work.js"></script>
+  <script src="contact.js"></script>
+</body>
+
+</html>
