@@ -181,3 +181,47 @@
     });
   }
 })();
+
+/* Scroll-reveal animations (About & Contact) + subtle Contact background parallax */
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const items = document.querySelectorAll("[data-sr]");
+  if (reduceMotion || !items.length) return;
+
+  document.documentElement.classList.add("js-sr");
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("sr-in");
+        io.unobserve(en.target);
+      });
+    },
+    { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+  );
+
+  items.forEach((el) => io.observe(el));
+
+  /* Gentle scroll parallax on the Contact background image */
+  const contact = document.getElementById("contact");
+  const contactBg = contact && contact.querySelector(".contact-bg");
+  if (contact && contactBg) {
+    let ticking = false;
+    const updateParallax = () => {
+      ticking = false;
+      const rect = contact.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (rect.bottom < 0 || rect.top > vh) return;
+      const progress = (vh - rect.top) / (vh + rect.height) - 0.5; // -0.5 .. 0.5
+      contactBg.style.setProperty("--py", `${(progress * -44).toFixed(1)}px`);
+    };
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    }, { passive: true });
+    updateParallax();
+  }
+})();

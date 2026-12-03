@@ -1,8 +1,8 @@
 /*
  * Fixceylone – Work / Portfolio section
- * Edit the PROJECTS array to change projects. Images live in images/work/.
+ * Supports live CMS updates via window.renderFixceyloneWork(...)
  */
-const PROJECTS = [
+let PROJECTS = [
   {
     title: "Visit Tokyo",
     client: "Travel agency website",
@@ -88,23 +88,123 @@ const PROJECTS = [
 (() => {
   const grid = document.getElementById("work-grid");
   const filters = document.getElementById("work-filters");
+  if (!grid || !filters) return;
 
-  grid.innerHTML = PROJECTS.map((p, i) => `
-    <article class="work-card" data-index="${i}" data-filters="${p.filters.join(" ")}" tabindex="0" style="--accent:${p.accent}">
-      <div class="work-frame">
-        <div class="browser-bar"><i></i><i></i><i></i><span>${p.url}</span></div>
-        <div class="work-shot">
-          <img src="${p.image}" alt="${p.title} website design" loading="lazy" />
-          <span class="work-view">View project <b>↗</b></span>
+  const esc = (str) =>
+    String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  /* ---------- Scroll reveal + counters ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      if (en.target.dataset.count) animateCount(en.target);
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.2 });
+
+  function animateCount(el) {
+    const end = +el.dataset.count || 0;
+    const suffix = el.dataset.suffix !== undefined ? el.dataset.suffix : "+";
+    const t0 = performance.now(), dur = 1600;
+    const step = (t) => {
+      const k = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + suffix;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function renderGrid() {
+    grid.innerHTML = PROJECTS.map((p, i) => {
+      const flt = Array.isArray(p.filters) ? p.filters.join(" ") : "";
+      const tags = Array.isArray(p.tags) ? p.tags : [];
+      return `
+      <article class="work-card" data-index="${i}" data-filters="${esc(flt)}" tabindex="0" style="--accent:${esc(p.accent || "#4f8bff")}">
+        <div class="work-frame">
+          <div class="browser-bar"><i></i><i></i><i></i><span>${esc(p.url || "")}</span></div>
+          <div class="work-shot">
+            <img src="${esc(p.image || "")}" alt="${esc(p.title)} website design" loading="lazy" />
+            <span class="work-view">View project <b>↗</b></span>
+          </div>
         </div>
-      </div>
-      <div class="work-info">
-        <div class="work-meta"><span>${p.category}</span><span>${p.year}</span></div>
-        <h3>${p.title} <em>— ${p.client}</em></h3>
-        <p>${p.short}</p>
-        <div class="work-tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-      </div>
-    </article>`).join("");
+        <div class="work-info">
+          <div class="work-meta"><span>${esc(p.category || "")}</span><span>${esc(p.year || "")}</span></div>
+          <h3>${esc(p.title)} <em>— ${esc(p.client || "")}</em></h3>
+          <p>${esc(p.short || "")}</p>
+          <div class="work-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+        </div>
+      </article>`;
+    }).join("");
+
+    grid.querySelectorAll(".work-card").forEach((c, i) => {
+      c.style.transitionDelay = `${(i % 2) * 0.12}s`;
+      io.observe(c);
+    });
+  }
+
+  renderGrid();
+  document.querySelectorAll(".work-stats [data-count]").forEach((el) => io.observe(el));
+
+  window.renderFixceyloneWork = (nextProjects, sectionMeta) => {
+    if (Array.isArray(nextProjects)) {
+      PROJECTS = nextProjects;
+      renderGrid();
+    }
+    if (sectionMeta && typeof sectionMeta === "object") {
+      const workHead = document.querySelector("#work .work-head");
+      if (workHead) {
+        const eyebrow = workHead.querySelector(".eyebrow");
+        const h2 = workHead.querySelector("h2");
+        const p = workHead.querySelector("p");
+        if (eyebrow && sectionMeta.eyebrow !== undefined) eyebrow.textContent = sectionMeta.eyebrow;
+        if (h2 && (sectionMeta.titleBefore !== undefined || sectionMeta.titleGradient !== undefined)) {
+          h2.innerHTML = `${esc(sectionMeta.titleBefore ?? "")} <span class="gradient-text">${esc(sectionMeta.titleGradient ?? "")}</span>`;
+        }
+        if (p && sectionMeta.description !== undefined) p.textContent = sectionMeta.description;
+      }
+
+      if (Array.isArray(sectionMeta.filters) && sectionMeta.filters.length) {
+        filters.innerHTML = sectionMeta.filters
+          .map((f, idx) => `<button class="${idx === 0 ? "active" : ""}" data-filter="${esc(f.id)}">${esc(f.label)}</button>`)
+          .join("");
+      }
+
+      if (Array.isArray(sectionMeta.stats) && sectionMeta.stats.length) {
+        const statsWrap = document.querySelector("#work .work-stats");
+        if (statsWrap) {
+          statsWrap.innerHTML = sectionMeta.stats
+            .map(
+              (s) =>
+                `<div><strong data-count="${esc(s.count)}" data-suffix="${esc(s.suffix ?? "+")}">0</strong><span>${esc(s.label)}</span></div>`
+            )
+            .join("");
+          statsWrap.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
+        }
+      }
+
+      const workCta = document.querySelector("#work .work-cta");
+      if (workCta) {
+        const p = workCta.querySelector("p");
+        const a = workCta.querySelector("a.btn-primary");
+        if (p && sectionMeta.ctaPrompt !== undefined) p.textContent = sectionMeta.ctaPrompt;
+        if (a) {
+          if (sectionMeta.ctaHref) a.setAttribute("href", sectionMeta.ctaHref);
+          const span = a.querySelector("span:first-child");
+          if (span && sectionMeta.ctaText) span.textContent = sectionMeta.ctaText;
+        }
+      }
+
+      if (sectionMeta.modalCtaText) {
+        const wmBtnSpan = document.querySelector("#work-modal .modal-foot .btn-primary span:first-child");
+        if (wmBtnSpan) wmBtnSpan.textContent = sectionMeta.modalCtaText;
+      }
+    }
+  };
 
   /* ---------- Filters ---------- */
   filters.addEventListener("click", (e) => {
@@ -118,32 +218,6 @@ const PROJECTS = [
     });
   });
 
-  /* ---------- Scroll reveal + counters ---------- */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      en.target.classList.add("in");
-      if (en.target.dataset.count) animateCount(en.target);
-      io.unobserve(en.target);
-    });
-  }, { threshold: 0.2 });
-  grid.querySelectorAll(".work-card").forEach((c, i) => {
-    c.style.transitionDelay = `${(i % 2) * 0.12}s`;
-    io.observe(c);
-  });
-  document.querySelectorAll(".work-stats [data-count]").forEach((el) => io.observe(el));
-
-  function animateCount(el) {
-    const end = +el.dataset.count, suffix = el.dataset.suffix || "+";
-    const t0 = performance.now(), dur = 1600;
-    const step = (t) => {
-      const k = Math.min((t - t0) / dur, 1);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + suffix;
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
   /* ---------- Modal ---------- */
   const modal = document.getElementById("work-modal");
   const $ = (id) => document.getElementById(id);
@@ -151,21 +225,23 @@ const PROJECTS = [
 
   function open(i) {
     const p = PROJECTS[i];
-    modal.style.setProperty("--c1", p.accent);
-    modal.style.setProperty("--c2", p.accent);
-    $("wm-img").src = p.image;
-    $("wm-img").alt = `${p.title} full page design`;
-    $("wm-url").textContent = p.url;
+    if (!p) return;
+    modal.style.setProperty("--c1", p.accent || "#4f8bff");
+    modal.style.setProperty("--c2", p.accent || "#4f8bff");
+    $("wm-img").src = p.image || "";
+    $("wm-img").alt = `${p.title || "Project"} full page design`;
+    $("wm-url").textContent = p.url || "";
     $("wm-scroll").scrollTop = 0;
-    $("wm-cat").textContent = `${p.category} · ${p.year}`;
-    $("wm-title").textContent = p.title;
-    $("wm-desc").textContent = p.desc;
-    $("wm-info").innerHTML = [["Client", p.client], ["Year", p.year], ["Services", p.tags.join(", ")]]
-      .map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join("");
-    $("wm-did").innerHTML = p.did.map((d) => `<li>${d}</li>`).join("");
-    $("wm-results").innerHTML = p.results
-      .map(([n, l]) => `<div><strong>${n}</strong><span>${l}</span></div>`).join("");
-    $("wm-tags").innerHTML = p.tags.map((t) => `<span>${t}</span>`).join("");
+    $("wm-cat").textContent = `${p.category || ""}${p.year ? " · " + p.year : ""}`;
+    $("wm-title").textContent = p.title || "";
+    $("wm-desc").textContent = p.desc || "";
+    const tags = Array.isArray(p.tags) ? p.tags : [];
+    $("wm-info").innerHTML = [["Client", p.client || "-"], ["Year", p.year || "-"], ["Services", tags.join(", ") || "-"]]
+      .map(([k, v]) => `<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+    $("wm-did").innerHTML = (p.did || []).map((d) => `<li>${esc(d)}</li>`).join("");
+    $("wm-results").innerHTML = (p.results || [])
+      .map(([n, l]) => `<div><strong>${esc(n)}</strong><span>${esc(l)}</span></div>`).join("");
+    $("wm-tags").innerHTML = tags.map((t) => `<span>${esc(t)}</span>`).join("");
 
     lastFocus = document.activeElement;
     modal.classList.add("open");

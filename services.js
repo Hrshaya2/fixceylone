@@ -3,12 +3,9 @@
  * - Infinite horizontal auto-scroll (pauses on hover, draggable)
  * - Hover: card expands and reveals a short summary
  * - Click: popup with full details
- *
- * IMAGES: set `image` for any service to a URL or local path, e.g.
- *   image: "images/web-design.jpg"
- * Leave it as "" to show the animated gradient placeholder.
+ * - Supports live CMS updates via window.renderFixceyloneServices(...)
  */
-const SERVICES = [
+let SERVICES = [
   {
     title: "Custom Web Design",
     tag: "Design",
@@ -149,59 +146,135 @@ const SERVICES = [
     steps: ["Business details", "Create / claim listing", "Verify ownership", "Optimise listing", "Review growth plan"],
     meta: [["Best for", "Hotels · Tours · Food"], ["Type", "One-time"]],
   },
+  {
+    title: "POS System Development",
+    tag: "Software",
+    icon: "M4 5h16v9H4zM2 18h20M9 14v4M15 14v4M8 9h4M15 9h1",
+    colors: ["#6366f1", "#3fe0ff"],
+    image: "images/Services/f0e1fd8545232e142872fc8127a4f4e3.jpg",
+    short: "Fast, reliable billing & stock software for shops, cafes and restaurants — online or 100% offline.",
+    highlights: ["Online or 100% offline", "Barcode & stock control", "Thermal bill printing"],
+    lead: "Speed up your checkout and stay in full control of your inventory. We build custom Point of Sale (POS) systems for Sri Lankan retail shops, supermarkets, pharmacies, cafes and restaurants — available as a 100% offline desktop system or a cloud-synced multi-branch solution.",
+    features: [
+      "Custom POS built around your shop, cafe or restaurant workflow",
+      "Choose 100% offline mode or cloud-synced online access",
+      "Full item, category, barcode & low-stock alert management",
+      "Instant thermal receipt printing & digital bills",
+      "Daily sales, profit, supplier & cashier shift reports",
+      "Hardware setup (printer, barcode scanner, cash drawer) & staff training",
+    ],
+    steps: ["Store & workflow study", "POS customisation", "Hardware & printer setup", "Staff training", "Launch & ongoing support"],
+    meta: [["Best for", "Shops · Cafes · Retail"], ["Mode", "Offline or Cloud"]],
+  },
 ];
 
 (() => {
   const track = document.getElementById("track");
   const marquee = document.getElementById("marquee");
+  if (!track || !marquee) return;
+
+  const esc = (str) =>
+    String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
 
   const svgIcon = (d, size = 26) =>
-    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${esc(d || "M4 5h16v11H4zM8 20h8M12 16v4")}"/></svg>`;
 
-  const mediaHTML = (s) =>
-    s.image
-      ? `<img src="${s.image}" alt="${s.title}" loading="lazy" />`
-      : `<div class="placeholder" style="--c1:${s.colors[0]};--c2:${s.colors[1]}">${svgIcon(s.icon, 54)}</div>`;
+  const mediaHTML = (s) => {
+    const c1 = (s.colors && s.colors[0]) || "#4f8bff";
+    const c2 = (s.colors && s.colors[1]) || "#a66bff";
+    return s.image
+      ? `<img src="${esc(s.image)}" alt="${esc(s.title)}" loading="lazy" />`
+      : `<div class="placeholder" style="--c1:${esc(c1)};--c2:${esc(c2)}">${svgIcon(s.icon, 54)}</div>`;
+  };
 
-  const cardHTML = (s, i) => `
-    <article class="card" data-index="${i}" tabindex="0" style="--c1:${s.colors[0]};--c2:${s.colors[1]}">
+  const cardHTML = (s, i) => {
+    const c1 = (s.colors && s.colors[0]) || "#4f8bff";
+    const c2 = (s.colors && s.colors[1]) || "#a66bff";
+    const num = String(i + 1).padStart(2, "0");
+    const highlights = Array.isArray(s.highlights) ? s.highlights : [];
+    return `
+    <article class="card" data-index="${i}" tabindex="0" style="--c1:${esc(c1)};--c2:${esc(c2)}">
       <div class="card-media">${mediaHTML(s)}</div>
       <div class="card-shade"></div>
       <div class="card-body">
         <div class="card-top">
           <span class="card-icon">${svgIcon(s.icon, 20)}</span>
-          <span class="card-num">0${i + 1}</span>
+          <span class="card-num">${num}</span>
         </div>
-        <span class="card-tag">${s.tag}</span>
-        <h3>${s.title}</h3>
+        <span class="card-tag">${esc(s.tag)}</span>
+        <h3>${esc(s.title)}</h3>
         <div class="card-more"><div class="card-more-inner">
-          <p>${s.short}</p>
-          <ul>${s.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>
+          <p>${esc(s.short)}</p>
+          <ul>${highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
           <span class="card-link">View details <span>→</span></span>
         </div></div>
       </div>
     </article>`;
-
-  // Render two copies for a seamless infinite loop
-  const set = SERVICES.map(cardHTML).join("");
-  track.innerHTML = set + set;
-  track.querySelectorAll(".card").forEach((c, i) => {
-    if (i >= SERVICES.length) c.setAttribute("aria-hidden", "true");
-  });
+  };
 
   /* ---------- Auto scroll ---------- */
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const SPEED = 0.45; // px per frame
+  const SPEED = 0.45;
   let offset = 0, loopWidth = 0, hovering = false, dragging = false, modalOpen = false;
   let velocity = 0;
 
   function measure() {
-    // Width of the first set (measured with no card expanded)
     const cards = track.children;
+    if (!SERVICES.length || cards.length <= SERVICES.length) {
+      loopWidth = 0;
+      return;
+    }
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     loopWidth = cards[SERVICES.length].offsetLeft - cards[0].offsetLeft;
     if (!loopWidth) loopWidth = track.scrollWidth / 2 + gap / 2;
   }
+
+  function renderTrack() {
+    if (!SERVICES.length) {
+      track.innerHTML = "";
+      loopWidth = 0;
+      return;
+    }
+    const set = SERVICES.map(cardHTML).join("");
+    track.innerHTML = set + set;
+    track.querySelectorAll(".card").forEach((c, i) => {
+      if (i >= SERVICES.length) c.setAttribute("aria-hidden", "true");
+    });
+    track.querySelectorAll("img").forEach((img) => {
+      img.addEventListener("load", measure, { once: true });
+    });
+    requestAnimationFrame(measure);
+  }
+
+  renderTrack();
+
+  window.renderFixceyloneServices = (nextServices, sectionMeta) => {
+    if (Array.isArray(nextServices)) {
+      SERVICES = nextServices;
+      renderTrack();
+    }
+    if (sectionMeta && typeof sectionMeta === "object") {
+      const head = document.querySelector("#services .services-head");
+      if (head) {
+        const eyebrow = head.querySelector(".eyebrow");
+        const h2 = head.querySelector("h2");
+        const p = head.querySelector("p");
+        if (eyebrow && sectionMeta.eyebrow !== undefined) eyebrow.textContent = sectionMeta.eyebrow;
+        if (h2 && (sectionMeta.titleBefore !== undefined || sectionMeta.titleGradient !== undefined)) {
+          h2.innerHTML = `${esc(sectionMeta.titleBefore ?? "")} <span class="gradient-text">${esc(sectionMeta.titleGradient ?? "")}</span>`;
+        }
+        if (p && sectionMeta.description !== undefined) p.textContent = sectionMeta.description;
+      }
+      if (sectionMeta.modalCtaText) {
+        const modalBtnSpan = document.querySelector("#modal .modal-foot .btn-primary span:first-child");
+        if (modalBtnSpan) modalBtnSpan.textContent = sectionMeta.modalCtaText;
+      }
+    }
+  };
 
   function tick() {
     if (!dragging) {
@@ -220,11 +293,10 @@ const SERVICES = [
   marquee.addEventListener("mouseenter", () => (hovering = true));
   marquee.addEventListener("mouseleave", () => (hovering = false));
 
-  // Drag / swipe support
-  let startX = 0, lastX = 0, moved = 0;
+  let lastX = 0, moved = 0;
   marquee.addEventListener("pointerdown", (e) => {
     dragging = true; moved = 0;
-    startX = lastX = e.clientX;
+    lastX = e.clientX;
     velocity = 0;
   });
   window.addEventListener("pointermove", (e) => {
@@ -241,7 +313,6 @@ const SERVICES = [
     setTimeout(() => marquee.classList.remove("is-dragging"), 0);
   });
 
-  // Horizontal trackpad / shift+wheel scrolling
   marquee.addEventListener("wheel", (e) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault();
@@ -261,16 +332,19 @@ const SERVICES = [
 
   function openModal(i) {
     const s = SERVICES[i];
-    modal.style.setProperty("--c1", s.colors[0]);
-    modal.style.setProperty("--c2", s.colors[1]);
+    if (!s) return;
+    const c1 = (s.colors && s.colors[0]) || "#4f8bff";
+    const c2 = (s.colors && s.colors[1]) || "#a66bff";
+    modal.style.setProperty("--c1", c1);
+    modal.style.setProperty("--c2", c2);
     $("modal-media").innerHTML = mediaHTML(s);
-    $("modal-tag").textContent = s.tag;
-    $("modal-title").textContent = s.title;
-    $("modal-lead").textContent = s.lead;
-    $("modal-features").innerHTML = s.features.map((f) => `<li>${f}</li>`).join("");
-    $("modal-steps").innerHTML = s.steps.map((st) => `<li>${st}</li>`).join("");
-    $("modal-meta").innerHTML = s.meta
-      .map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`)
+    $("modal-tag").textContent = s.tag || "";
+    $("modal-title").textContent = s.title || "";
+    $("modal-lead").textContent = s.lead || "";
+    $("modal-features").innerHTML = (s.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
+    $("modal-steps").innerHTML = (s.steps || []).map((st) => `<li>${esc(st)}</li>`).join("");
+    $("modal-meta").innerHTML = (s.meta || [])
+      .map(([k, v]) => `<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`)
       .join("");
 
     lastFocus = document.activeElement;
